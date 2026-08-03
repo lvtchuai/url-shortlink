@@ -1,0 +1,21 @@
+# Tắt mặc định. Bật khi đã cài ingress-nginx controller (xem k8s/README.md).
+# Ingress trỏ toàn bộ host về frontend; frontend (nginx) tự proxy /api sang backend.
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shortlink
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  rules:
+    - host: {{ .Values.ingress.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80
+{{- end }}

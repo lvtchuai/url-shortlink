@@ -1,0 +1,68 @@
+# Giá trị mặc định cho chart. Ghi đè bằng --set hoặc -f file khi cần.
+# Mặc định cấu hình cho chạy LOCAL trên kind (image build sẵn, postgres in-cluster).
+
+image:
+  # IfNotPresent để kind dùng image đã `kind load` vào, không kéo từ registry.
+  pullPolicy: IfNotPresent
+
+backend:
+  image:
+    repository: url-shortener-devops-backend
+    tag: latest
+  replicas: 2
+  # resources.requests BẮT BUỘC phải có thì HPA mới tính được % CPU.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi
+  hpa:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 8
+    targetCPUUtilizationPercentage: 60   # CPU vượt 60% -> thêm pod
+  env:
+    # URL gốc để tạo short_url. Khi demo local, port-forward backend về cổng này.
+    BASE_URL: "http://localhost:8000"
+
+frontend:
+  image:
+    repository: url-shortener-devops-frontend
+    tag: latest
+  replicas: 2
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 150m
+      memory: 128Mi
+
+redis:
+  image: redis:7-alpine
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 150m
+      memory: 128Mi
+
+# Postgres in-cluster: BẬT cho local kind. Khi lên AWS dùng RDS (Phase 2) thì đặt
+# enabled=false và trỏ DATABASE_URL sang endpoint RDS.
+postgres:
+  enabled: true
+  image: postgres:16-alpine
+  storage: 1Gi
+  auth:
+    username: shortlink
+    password: shortlink       # local thôi; production để trong Secrets Manager
+    database: shortlink
+
+# Ingress: tắt mặc định (dùng port-forward cho đơn giản). Bật khi đã cài ingress-nginx.
+ingress:
+  enabled: false
+  className: nginx
+  host: shortlink.local
