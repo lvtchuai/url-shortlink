@@ -1,0 +1,30 @@
+# PrometheusRule = tờ khai luật cảnh báo. Operator tự nạp vào Prometheus.
+# Khi biểu thức (expr) đúng liên tục đủ lâu (for), alert kích hoạt -> Alertmanager gửi đi.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: shortlink-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: shortlink.rules
+      rules:
+        - alert: BackendDown
+          # up==0 nghĩa là Prometheus không scrape được pod -> pod chết
+          expr: up{job="backend"} == 0
+          for: 1m                     # phải đúng liên tục 1 phút mới báo (tránh báo giả)
+          labels:
+            severity: critical
+          annotations:
+            summary: "Backend pod không phản hồi"
+            description: "Target {{ $labels.instance }} đã down hơn 1 phút."
+
+        - alert: HighErrorRate
+          expr: 100 * (sum(rate(http_requests_total{job="backend",status=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job="backend"}[5m])), 1) > 5
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Tỉ lệ lỗi 5xx của backend > 5%"

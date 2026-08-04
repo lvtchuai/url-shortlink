@@ -1,0 +1,30 @@
+# Cấu hình kube-prometheus-stack cho môi trường LOCAL (minikube).
+# Production sẽ chỉnh: retention dài hơn, gắn ổ đĩa bền, mật khẩu đưa vào Secret.
+
+grafana:
+  # Mật khẩu đăng nhập Grafana. Local để plaintext; production dùng Secret.
+  adminPassword: admin
+  service:
+    type: ClusterIP        # truy cập qua port-forward (không mở ra ngoài)
+
+prometheus:
+  prometheusSpec:
+    # QUAN TRỌNG cho người mới: cho Prometheus tự nhận MỌI ServiceMonitor mình tạo,
+    # không bắt buộc phải dán nhãn "release". Nếu để mặc định (true), ServiceMonitor
+    # tự viết sẽ bị bỏ qua và bạn sẽ tưởng cấu hình sai.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    retention: 3d          # giữ dữ liệu 3 ngày (local cho nhẹ)
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+
+# Giảm tài nguyên cho hợp với minikube
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests:
+        cpu: 20m
+        memory: 64Mi
