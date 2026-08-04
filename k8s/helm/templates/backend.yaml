@@ -59,7 +59,8 @@ spec:
   selector:
     app: backend
   ports:
-    - port: 8000
+    - name: http          # đặt tên cổng để ServiceMonitor (Prometheus) trỏ tới được
+      port: 8000
       targetPort: 8000
 {{- if .Values.backend.hpa.enabled }}
 ---

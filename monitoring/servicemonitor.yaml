@@ -1,0 +1,21 @@
+# ServiceMonitor = tờ khai "Prometheus ơi, hãy ghé scrape service này".
+# Đây là cách chuẩn (Prometheus Operator) để thêm mục tiêu scrape — thay vì sửa
+# file cấu hình Prometheus bằng tay. Bạn khai báo, operator tự cập nhật Prometheus.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: backend
+  namespace: monitoring          # đặt cạnh Prometheus
+  labels:
+    release: monitoring          # nhãn để chắc chắn Prometheus của release này nhận
+spec:
+  namespaceSelector:
+    matchNames:
+      - default                  # backend Service nằm ở namespace 'default'
+  selector:
+    matchLabels:
+      app: backend               # chọn Service nào? -> Service có nhãn app=backend
+  endpoints:
+    - port: http                 # tên cổng Service (ta đã đặt name: http)
+      path: /metrics             # đường dẫn phơi metric của backend
+      interval: 15s              # cứ 15 giây ghé lấy số một lần
