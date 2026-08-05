@@ -1,4 +1,4 @@
-from main import gen_code, ALPHABET
+from main import ALPHABET, gen_code
 
 
 def test_gen_code_do_dai():
