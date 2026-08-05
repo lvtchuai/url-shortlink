@@ -1,0 +1,4 @@
+# Pin bộ rule lint có chủ đích (thay vì để ruff tự chọn theo phiên bản).
+# E = pycodestyle errors, F = pyflakes, I = isort (sắp xếp import).
+[lint]
+select = ["E", "F", "I"]

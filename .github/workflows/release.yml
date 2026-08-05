@@ -1,0 +1,40 @@
+name: Release
+
+# Chỉ chạy khi code đã vào main (đã qua CI + review)
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  packages: write        # ⭐ xin quyền đẩy image lên GHCR (không có dòng này sẽ bị từ chối)
+
+jobs:
+  build-push:
+    runs-on: ubuntu-latest
+    # matrix: build cả 2 image bằng CÙNG một định nghĩa job (chạy song song)
+    strategy:
+      matrix:
+        include:
+          - name: backend
+            context: apps/backend
+          - name: frontend
+            context: apps/frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Đăng nhập GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}   # token tự cấp, KHÔNG cần tự tạo
+
+      - name: Build & push ${{ matrix.name }}
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/shortlink-${{ matrix.name }}:latest
+            ghcr.io/${{ github.repository_owner }}/shortlink-${{ matrix.name }}:${{ github.sha }}

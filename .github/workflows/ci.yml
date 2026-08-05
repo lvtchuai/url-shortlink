@@ -1,0 +1,55 @@
+name: CI
+
+# Chạy khi có PR vào main, và khi push thẳng lên main (để main luôn xanh)
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+jobs:
+  # Job 1: kiểm chất lượng backend
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/backend   # mọi lệnh chạy trong thư mục này
+    steps:
+      - uses: actions/checkout@v4          # lấy code về máy ảo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cài dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install ruff pytest
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Test (pytest)
+        run: pytest -q
+
+  # Job 2: build frontend (bắt lỗi build sớm)
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Cài dependencies
+        run: npm install
+      - name: Build
+        run: npm run build
+
+  # Job 3: đảm bảo 2 Dockerfile build được (chưa push đi đâu)
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build backend image
+        run: docker build -t shortlink-backend:ci apps/backend
+      - name: Build frontend image
+        run: docker build -t shortlink-frontend:ci apps/frontend
