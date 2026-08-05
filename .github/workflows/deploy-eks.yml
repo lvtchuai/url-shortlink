@@ -1,0 +1,58 @@
+name: Deploy to EKS
+
+# workflow_dispatch = CHẠY TAY từ tab Actions. Cố ý KHÔNG tự động,
+# vì chỉ chạy được khi bạn đã dựng AWS (Phase 2) + cấu hình OIDC role.
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write        # ⭐ cho OIDC lấy credentials AWS TẠM THỜI (không dùng access key)
+  contents: read
+
+env:
+  AWS_REGION:    ap-southeast-1
+  EKS_CLUSTER:   shortlink-eks
+  ECR_BACKEND:   shortlink-backend
+  ECR_FRONTEND:  shortlink-frontend
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # OIDC: GitHub tự lấy quyền AWS ngắn hạn bằng cách "assume role",
+      # KHÔNG lưu Access Key/Secret trong GitHub -> an toàn hơn nhiều.
+      - name: Cấu hình AWS qua OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}   # đặt ở Settings > Variables khi có AWS
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Đăng nhập ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build & push backend lên ECR
+        run: |
+          IMG=${{ steps.ecr.outputs.registry }}/$ECR_BACKEND:${{ github.sha }}
+          docker build -t $IMG apps/backend
+          docker push $IMG
+
+      - name: Build & push frontend lên ECR
+        run: |
+          IMG=${{ steps.ecr.outputs.registry }}/$ECR_FRONTEND:${{ github.sha }}
+          docker build -t $IMG apps/frontend
+          docker push $IMG
+
+      - name: Cập nhật kubeconfig cho EKS
+        run: aws eks update-kubeconfig --name $EKS_CLUSTER --region $AWS_REGION
+
+      - name: Deploy bằng Helm
+        run: |
+          helm upgrade --install shortlink ./k8s/helm \
+            --set backend.image.repository=${{ steps.ecr.outputs.registry }}/$ECR_BACKEND \
+            --set backend.image.tag=${{ github.sha }} \
+            --set frontend.image.repository=${{ steps.ecr.outputs.registry }}/$ECR_FRONTEND \
+            --set frontend.image.tag=${{ github.sha }} \
+            --set postgres.enabled=false
