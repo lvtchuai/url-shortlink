@@ -21,7 +21,7 @@ Bộ tài liệu này đi qua **toàn bộ vòng đời DevOps** của project, 
 - Terraform giải thích code: [`../infra/terraform/TERRAFORM-GIAI-THICH.md`](../infra/terraform/TERRAFORM-GIAI-THICH.md)
 - K8s cheat-sheet phỏng vấn: [`../k8s/PHASE3-CHEATSHEET.md`](../k8s/PHASE3-CHEATSHEET.md)
 - Monitoring YAML giải thích: [`../monitoring/YAML-GIAI-THICH.md`](../monitoring/YAML-GIAI-THICH.md)
-- CI/CD tổng quan: [`../.github/README.md`](../.github/README.md)
+- CI/CD tổng quan: [`../.github/CICD.md`](../.github/CICD.md)
 - Load test report: [`../loadtest/REPORT.md`](../loadtest/REPORT.md)
 
 ## Ảnh minh họa

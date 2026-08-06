@@ -145,7 +145,7 @@ Step-by-step setup guides per phase live in [`docs/`](docs/README.md); detailed 
 | 1 | Dockerize (multi-stage, compose) | — |
 | 3 | Kubernetes + Helm + HPA | [`k8s/README.md`](k8s/README.md) · [cheat-sheet](k8s/PHASE3-CHEATSHEET.md) |
 | 2 | Terraform VPC (production layout) | [`infra/terraform/TERRAFORM-GIAI-THICH.md`](infra/terraform/TERRAFORM-GIAI-THICH.md) |
-| 4 | CI/CD (Actions, GHCR, OIDC) | [`.github/README.md`](.github/README.md) |
+| 4 | CI/CD (Actions, GHCR, OIDC) | [`.github/CICD.md`](.github/CICD.md) |
 | 5 | Monitoring (Prometheus/Grafana) | [`monitoring/README.md`](monitoring/README.md) · [YAML explained](monitoring/YAML-GIAI-THICH.md) |
 | 6 | Load test (k6) | [`loadtest/REPORT.md`](loadtest/REPORT.md) |
 
