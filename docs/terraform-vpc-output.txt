@@ -1,0 +1,9 @@
+private_subnet_ids = [
+  "subnet-0ed92022c7f96bcf2",
+  "subnet-00470b11818b188e6",
+]
+public_subnet_ids = [
+  "subnet-097362c875450f36b",
+  "subnet-0d8cbd2ca7f389478",
+]
+vpc_id = "vpc-0579a917cb779a6ac"

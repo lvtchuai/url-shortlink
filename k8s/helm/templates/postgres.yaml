@@ -23,6 +23,9 @@ spec:
           image: {{ .Values.postgres.image | quote }}
           ports:
             - containerPort: 5432
+          env:
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
           envFrom:
             - secretRef:
                 name: shortlink-db     # lấy POSTGRES_USER/PASSWORD/DB từ Secret
