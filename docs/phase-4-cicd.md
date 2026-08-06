@@ -52,7 +52,7 @@ Settings → Branches → require PR + require status checks (`backend`, `fronte
 - [ ] Merge main → image `shortlink-backend/frontend` lên GHCR
 - [ ] Branch protection bật cho `main`
 
-## Chi tiết: [`../.github/README.md`](../.github/README.md)
+## Chi tiết: [`../.github/CICD.md`](../.github/CICD.md)
 
 ## CV
 *Built CI/CD with GitHub Actions: PR-gated CI (lint/test/build), automated image publishing
